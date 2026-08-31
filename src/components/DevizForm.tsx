@@ -28,7 +28,7 @@ interface DevizFormProps {
   onSaveCurrentClient: (client: ClientProfile) => void;
 }
 
-const COMMON_UNITS = ['ore', 'buc', 'ml', 'm', 'set', 'lucrare', 'luna', 'puncte', 'circuite', 'bax'];
+const COMMON_UNITS = ['buc', 'ore', 'ml', 'm', 'set', 'lucrare', 'luna', 'puncte', 'circuite'];
 
 export const DevizForm: React.FC<DevizFormProps> = ({
   deviz,
@@ -472,41 +472,35 @@ export const DevizForm: React.FC<DevizFormProps> = ({
           </div>
         </div>
 
-        {/* LIST OF ITEMS */}
-        <div className="space-y-3">
-          {deviz.items.map((item, index) => (
-            <div
-              key={item.id || index}
-              className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 hover:border-slate-300 transition-colors"
-            >
-              {/* TOP ROW: POSITION BADGE, DESCRIPTION, SUBTEXT & ACTIONS */}
-              <div className="flex items-start gap-2.5">
-                <div className="flex items-center gap-1 pt-1.5 shrink-0">
-                  <span className="w-6 h-6 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-xs font-bold">
+        {/* COMPACT & CLEAR ITEMS TABLE */}
+        <div className="space-y-2">
+          {deviz.items.map((item, index) => {
+            const currentUnits = COMMON_UNITS.includes(item.um)
+              ? COMMON_UNITS
+              : [item.um, ...COMMON_UNITS];
+
+            return (
+              <div
+                key={item.id || index}
+                className="p-3 bg-slate-50/90 border border-slate-200 rounded-lg space-y-2 hover:border-slate-300 transition-colors"
+              >
+                {/* LINE 1: NUMBER, DESCRIPTION & SUBTEXT */}
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 flex items-center justify-center text-[11px] font-bold shrink-0">
                     {index + 1}
                   </span>
-                </div>
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder="Denumire serviciu / produs (ex: Ap. 16 – Montaj prize si intrerupatoare)"
+                      value={item.description}
+                      onChange={(e) => handleItemChange(index, 'description', e.target.value)}
+                      className="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-semibold text-slate-900"
+                    />
+                  </div>
 
-                <div className="flex-1 space-y-1.5">
-                  <input
-                    type="text"
-                    placeholder="Denumire produs / serviciu (ex: Ap. 16 – Montaj prize si intrerupatoare)"
-                    value={item.description}
-                    onChange={(e) => handleItemChange(index, 'description', e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-semibold text-slate-900"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Linie calcul / detalii secundare opționale (ex: 7 ore × 62,50 lei/ora)"
-                    value={item.subtext || ''}
-                    onChange={(e) => handleItemChange(index, 'subtext', e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white/80 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-amber-500 text-slate-600 placeholder:text-slate-400 font-mono"
-                  />
-                </div>
-
-                {/* MOVE & DELETE BUTTONS */}
-                <div className="flex items-center gap-1 pt-1 shrink-0">
-                  <div className="flex flex-col gap-0.5">
+                  {/* MOVE & DELETE BUTTONS */}
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
                       disabled={index === 0}
@@ -525,87 +519,81 @@ export const DevizForm: React.FC<DevizFormProps> = ({
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveItem(index)}
+                      className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer transition-colors ml-1"
+                      title="Șterge rând"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveItem(index)}
-                    className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
-                    title="Șterge rând"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
-              </div>
 
-              {/* BOTTOM ROW: U.M. (SPACIOUS & CLEAR), CANTITATE, PREȚ UNITAR & VALOARE */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200/60 bg-white/60 p-2.5 rounded-lg items-end">
-                {/* U.M. FIELD (ADAPTED & FULLY VISIBLE) */}
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Unitate Măsură (U.M.)
-                  </label>
-                  <div className="flex items-center gap-1">
+                {/* LINE 2: SUBTEXT, U.M. (PROPER SELECT), CANTITATE, PREȚ & TOTAL */}
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pl-7">
+                  {/* Optional calculation subtext */}
+                  <div className="flex-1 min-w-[140px]">
                     <input
                       type="text"
-                      list={`um-list-${index}`}
+                      placeholder="Detalii calcul opționale (ex: 7 ore × 62,50 lei/ora)"
+                      value={item.subtext || ''}
+                      onChange={(e) => handleItemChange(index, 'subtext', e.target.value)}
+                      className="w-full px-2 py-1 text-[11px] bg-white border border-slate-200 rounded-md focus:outline-hidden focus:ring-1 focus:ring-amber-500 text-slate-500 placeholder:text-slate-300"
+                    />
+                  </div>
+
+                  {/* U.M. SELECT DROPDOWN (OPENS INSTANTLY ON CLICK) */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[11px] text-slate-500 font-medium">U.M.:</span>
+                    <select
                       value={item.um}
                       onChange={(e) => handleItemChange(index, 'um', e.target.value)}
-                      placeholder="ex: buc, ore, ml"
-                      className="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-semibold text-slate-800"
-                    />
-                    <datalist id={`um-list-${index}`}>
-                      {COMMON_UNITS.map((u) => (
-                        <option key={u} value={u} />
+                      className="px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-slate-800 cursor-pointer min-w-[76px]"
+                    >
+                      {currentUnits.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
                       ))}
-                    </datalist>
+                    </select>
                   </div>
-                </div>
 
-                {/* CANTITATE */}
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Cantitate
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min={0}
-                    value={item.quantity}
-                    onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                    placeholder="1"
-                    className="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-center font-bold text-slate-900"
-                  />
-                </div>
-
-                {/* PREȚ UNITAR */}
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Preț Unitar (Lei)
-                  </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min={0}
-                    value={item.unitPrice}
-                    onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                    placeholder="0.00"
-                    className="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-right font-bold text-slate-900"
-                  />
-                </div>
-
-                {/* VALOARE TOTALĂ RÂND */}
-                <div className="text-right pb-1">
-                  <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                    Valoare Linie
+                  {/* CANTITATE */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[11px] text-slate-500 font-medium">Cant:</span>
+                    <input
+                      type="number"
+                      step="any"
+                      min={0}
+                      value={item.quantity}
+                      onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                      className="w-14 px-1.5 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-center font-bold text-slate-900"
+                    />
                   </div>
-                  <div className="text-sm sm:text-base font-black text-amber-600">
+
+                  {/* PREȚ UNITAR */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-[11px] text-slate-500 font-medium">Preț:</span>
+                    <input
+                      type="number"
+                      step="any"
+                      min={0}
+                      value={item.unitPrice}
+                      onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
+                      className="w-20 px-2 py-1 text-xs bg-white border border-slate-300 rounded-md focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-right font-bold text-slate-900"
+                    />
+                    <span className="text-[10px] text-slate-400">Lei</span>
+                  </div>
+
+                  {/* TOTAL RÂND */}
+                  <div className="min-w-[85px] text-right font-black text-xs text-slate-900 shrink-0">
                     {formatCurrency(item.total)}
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {deviz.items.length === 0 && (
             <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-xl space-y-2">
@@ -622,11 +610,11 @@ export const DevizForm: React.FC<DevizFormProps> = ({
         </div>
 
         {/* TOTAL BANNER BOTTOM OF ITEMS */}
-        <div className="pt-2 flex justify-between items-center bg-slate-900 text-white p-3.5 rounded-lg shadow-xs">
+        <div className="pt-2 flex justify-between items-center bg-slate-900 text-white p-3 rounded-lg shadow-xs">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
             Total General Deviz:
           </span>
-          <span className="text-xl font-black text-amber-400">
+          <span className="text-lg font-black text-amber-400">
             {formatCurrency(totalDeviz)}
           </span>
         </div>
