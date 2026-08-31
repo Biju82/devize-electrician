@@ -45,6 +45,8 @@ export interface Deviz {
   furnizor: CompanyProfile;
   client: ClientProfile;
   items: DevizItem[];
+  showDetails?: boolean;
+  selectedPositions?: number[];
   detailsTitle: string;
   details: string;
   disclaimer: string;

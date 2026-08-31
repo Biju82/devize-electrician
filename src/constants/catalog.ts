@@ -80,6 +80,8 @@ export const INITIAL_DEMO_DEVIZ: Deviz = {
       total: 150,
     },
   ],
+  showDetails: true,
+  selectedPositions: [1],
   detailsTitle: 'DETALII LUCRARI INCLUSE – AP. 4 / AP. 1 / P.16',
   details: `Ap. 4: tras alimentare electrocasnice bucatarie; legat evacuare hota; reglaj si alimentare masina de spalat; montat cutie router; inversat fire senzor inundatie.
 Ap. 1: montat priza.

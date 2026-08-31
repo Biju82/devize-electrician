@@ -17,8 +17,8 @@ export function generateWhatsAppMessage(deviz: Deviz): string {
   msg += `\n💰 *TOTAL DEVIZ:* *${formatCurrency(total)}*\n`;
   msg += `⏳ *Valabilitate:* ${deviz.validityDays} zile\n`;
 
-  if (deviz.details) {
-    msg += `\n📝 *Detalii lucrări:*\n${deviz.details}\n`;
+  if (deviz.showDetails && deviz.details) {
+    msg += `\n📝 *${deviz.detailsTitle || 'Detalii lucrări:'}*\n${deviz.details}\n`;
   }
 
   msg += `\nℹ️ _${deviz.disclaimer || 'Materialele nu sunt incluse dacă nu sunt menționate expres.'}_\n`;

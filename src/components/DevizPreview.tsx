@@ -172,8 +172,8 @@ export const DevizPreview: React.FC<DevizPreviewProps> = ({ deviz, id = 'deviz-p
           </div>
         </div>
 
-        {/* DETALII LUCRARI INCLUSE */}
-        {deviz.details && (
+        {/* DETALII LUCRARI INCLUSE (OPTIONAL CU BIFA) */}
+        {deviz.showDetails && deviz.details && (
           <div className="my-6 border border-slate-200 rounded p-4 bg-slate-50/40">
             <div className="font-bold text-[10px] text-slate-700 uppercase tracking-wider mb-2">
               {deviz.detailsTitle || 'DETALII LUCRARI INCLUSE'}
